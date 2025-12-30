@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Tuition AI Agent</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        #chat-container {
+            width: 100%;
+            max-width: 400px;
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            padding: 10px;
+            background-color: white;
+            display: flex;
+            flex-direction: column;
+        }
+        #messages {
+            height: 400px;
+            overflow-y: auto;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+        }
+        .bubble {
+            max-width: 90%;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 15px;
+            word-wrap: break-word;
+        }
+        .user {
+            align-self: flex-end;
+            background-color: #DCF8C6;
+        }
+        .ai {
+            align-self: flex-start;
+            background-color: #ECECEC;
+        }
+        input[type="text"] {
+            width: 70%;
+            padding: 10px;
+            border-radius: 20px;
+            border: 1px solid #ccc;
+            margin-right: 5px;
+        }
+        button {
+            width: 25%;
+            padding: 10px 15px;
+            border-radius: 20px;
+            border: none;
+            background-color: #25D366;
+            color: white;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #128C7E;
+        }
+        a.whatsapp-btn {
+            display: inline-block;
+            margin-top: 5px;
+            color: white;
+            background-color: #25D366;
+            padding: 8px 12px;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+        @media (max-width: 500px) {
+            #chat-container {
+                padding: 5px;
+            }
+            input[type="text"] {
+                width: 65%;
+            }
+            button {
+                width: 30%;
+            }
+            #messages {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h2>Tuition Enquiry AI Agent</h2>
+    <div id="chat-container">
+        <div id="messages"></div>
+        <div style="display: flex; margin-top: 10px;">
+            <input type="text" id="msg" placeholder="Type your message..." autofocus>
+            <button onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+    <script>
+        let session = {};
+        const input = document.getElementById("msg");
+
+        function sendMessage() {
+            let msg = input.value.trim();
+            if (!msg) return;
+
+            // Add user message bubble
+            const userBubble = document.createElement("div");
+            userBubble.className = "bubble user";
+            userBubble.innerHTML = msg;
+            document.getElementById("messages").appendChild(userBubble);
+
+            // Send to backend
+            fetch("/chat", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({message: msg, session: session})
+            })
+            .then(res => res.json())
+            .then(data => {
+                session = data.session;
+
+                const aiBubble = document.createElement("div");
+                aiBubble.className = "bubble ai";
+                aiBubble.innerHTML = data.reply;
+                document.getElementById("messages").appendChild(aiBubble);
+
+                // Scroll to bottom
+                const messagesDiv = document.getElementById("messages");
+                messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            });
+
+            input.value = "";
+        }
+
+        // Send on Enter key
+        input.addEventListener("keypress", function(e) {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+</html>

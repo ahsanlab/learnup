@@ -1,0 +1,4 @@
+.env
+*.bak
+start.sh.txt
+__pycache__/
